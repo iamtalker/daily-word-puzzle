@@ -48,7 +48,7 @@ ul{list-style:none;padding:0;margin:0}li button{width:100%;text-align:left;font:
 <p id="say" aria-live="polite"></p></div>
 <h2>가로 풀이</h2><ul id="A"></ul><h2>세로 풀이</h2><ul id="B"></ul>
 <div class="row"><button class="b" id="today">오늘 퍼즐</button><button class="b" id="prev">어제 것</button><button class="b" id="more">다른 퍼즐</button><button class="b" id="wipe">처음부터 다시</button></div>
-<p class="by">낱말 <span id="wn"></span>개로 날마다 새로 짭니다. 푼 것은 이 기기에만 남습니다.</p>
+<p class="by">낱말 <span id="wn"></span>개로 짭니다. 날마다 나오는 퍼즐에는 한 달 안에 같은 낱말이 다시 나오지 않습니다. 푼 것은 이 기기에만 남습니다.</p>
 </main>
 <script>/*낱말*/</script>
 <script>/*셈*/</script>
@@ -59,7 +59,7 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } c
 let seed, P, ans, got, cur = 0, hints;
 const right = u => u.cells.every((k, i) => got[k] === u.w[i]), esc = s => s.replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';');
 function open(s) {
-  seed = s; P = puzzle(s, W); ans = {}; P.list.forEach(u => u.cells.forEach((k, i) => { ans[k] = u.w[i]; }));
+  seed = s; P = dayPuzzle(s, W, DAYS); ans = {}; P.list.forEach(u => u.cells.forEach((k, i) => { ans[k] = u.w[i]; }));
   const old = store[s] || {}; got = old.got || {}; hints = old.hints || 0;
   const t = dayNo(new Date()), d = new Date(2027, 0, s);
   $('h').textContent = s === t ? '오늘의 낱말퍼즐' : s > 0 && s < t ? `${d.getMonth() + 1}월 ${d.getDate()}일 낱말퍼즐` : '낱말퍼즐';
