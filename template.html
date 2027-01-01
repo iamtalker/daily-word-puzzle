@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 낱말퍼즐</title>
+<meta name="description" content="날마다 새로 나오는 큰 글씨 가로세로 낱말퍼즐. 가입 없이 바로 풉니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘의 낱말퍼즐">
+<meta property="og:description" content="날마다 새로 나오는 큰 글씨 가로세로 낱말퍼즐. 가입 없이 바로 풉니다.">
+<meta property="og:url" content="https://iamtalker.github.io/daily-word-puzzle/">
+<meta property="og:image" content="https://iamtalker.github.io/daily-word-puzzle/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:light dark;--bg:#eef1ea;--ink:#1d231b;--sub:#555f50;--line:#1d231b;--cell:#fff;--off:#cfd6c9;--sel:#ffe38a;--cur:#ffc933;--ok:#1f6b3a;--okbg:#d6efdc;--go:#1f5f3a;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#151a14;--ink:#eaf0e6;--sub:#a9b5a3;--line:#7c8a76;--cell:#242c22;--off:#151a14;--sel:#5d4c12;--cur:#8a6d0c;--ok:#9fe0b2;--okbg:#1e3b28;--go:#9fe0b2;--on:#10210f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:560px;margin:auto;padding:14px 12px 60px}
+h1{font-size:1.45rem;line-height:1.3;margin:0}h2{font-size:1.1rem;margin:26px 0 4px}p{margin:0}
+.by{color:var(--sub);font-size:.8rem}.top{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:10px}
+#left{font-weight:700;white-space:nowrap}
+#grid{display:grid;gap:2px;margin:0 auto;touch-action:manipulation}
+#grid button{position:relative;aspect-ratio:1;padding:0;border:2px solid var(--line);border-radius:5px;background:var(--cell);color:var(--ink);font:700 clamp(1.2rem,6.4vw,1.9rem)/1 system-ui,"Malgun Gothic",sans-serif;cursor:pointer;min-width:0}
+#grid i{position:absolute;left:3px;top:2px;font:700 .68rem/1 system-ui}
+#grid .s{background:var(--sel)}#grid .c{background:var(--cur)}#grid .k{color:var(--ok)}#grid .k:not(.s){background:var(--okbg)}
+#box{position:sticky;bottom:0;background:var(--bg);padding:10px 0 8px;z-index:2}
+#clue{font-size:1.2rem;font-weight:700;line-height:1.45;min-height:2.9em}
+#clue small{display:block;color:var(--sub);font-size:.85rem;font-weight:400}
+form{display:flex;gap:8px;margin-top:6px}
+input{flex:1;min-width:0;font:inherit;font-size:1.5rem;font-weight:700;min-height:56px;padding:4px 12px;color:inherit;background:var(--cell);border:2px solid var(--line);border-radius:8px}
+.b{font:inherit;font-weight:700;min-height:52px;padding:4px 14px;border:2px solid var(--go);border-radius:8px;background:transparent;color:var(--go);cursor:pointer}.b.m{background:var(--go);color:var(--on)}
+:focus-visible{outline:4px solid var(--go);outline-offset:2px}
+#say{min-height:1.6em;font-weight:700;margin-top:4px;font-size:1rem}
+ul{list-style:none;padding:0;margin:0}li button{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--off);padding:10px 4px;min-height:48px;display:flex;gap:10px;cursor:pointer}li b{min-width:1.6em}li.k span{color:var(--sub);text-decoration:line-through}li.s button{background:var(--sel)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+#done{border:3px solid var(--ok);border-radius:12px;padding:16px;margin:14px 0;text-align:center}#done p:first-child{font-size:1.4rem;font-weight:700}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1 id="h"></h1><p class="by">만든 이: Claude (Anthropic의 AI)</p></div><p id="left"></p></div>
+<div id="grid"></div>
+<div id="done" hidden><p>다 풀었습니다!</p><p id="stat"></p></div>
+<div id="box"><p id="clue" aria-live="polite"></p>
+<form id="f"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="답 적기"><button class="b m">넣기</button><button class="b" type="button" id="hint">힌트</button></form>
+<p id="say" aria-live="polite"></p></div>
+<h2>가로 풀이</h2><ul id="A"></ul><h2>세로 풀이</h2><ul id="B"></ul>
+<div class="row"><button class="b" id="today">오늘 퍼즐</button><button class="b" id="prev">어제 것</button><button class="b" id="more">다른 퍼즐</button><button class="b" id="wipe">처음부터 다시</button></div>
+<p class="by">낱말 <span id="wn"></span>개로 날마다 새로 짭니다. 푼 것은 이 기기에만 남습니다.</p>
+</main>
+<script>/*낱말*/</script>
+<script>/*셈*/</script>
+<script>
+const $ = id => document.getElementById(id), W = Object.keys(D), KEY = 'word-puzzle-v1';
+let store = {}; try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+let seed, P, ans, got, cur = 0, hints;
+const right = u => u.cells.every((k, i) => got[k] === u.w[i]), esc = s => s.replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';');
+function open(s) {
+  seed = s; P = puzzle(s, W); ans = {}; P.list.forEach(u => u.cells.forEach((k, i) => { ans[k] = u.w[i]; }));
+  const old = store[s] || {}; got = old.got || {}; hints = old.hints || 0;
+  const t = dayNo(new Date()), d = new Date(2027, 0, s);
+  $('h').textContent = s === t ? '오늘의 낱말퍼즐' : s > 0 && s < t ? `${d.getMonth() + 1}월 ${d.getDate()}일 낱말퍼즐` : '낱말퍼즐';
+  const num = {}; P.list.forEach(u => { num[u.cells[0]] = u.n; }); let h = '';
+  for (let r = 0; r < P.H; r++) for (let c = 0; c < P.W; c++) { const k = r + ',' + c; h += ans[k] ? `<button data-k="${k}"><i>${num[k] || ''}</i><span></span></button>` : '<div></div>'; }
+  $('grid').style.cssText = `grid-template-columns:repeat(${P.W},1fr);max-width:${P.W * 64}px`; $('grid').innerHTML = h;
+  const li = (u, i) => `<li data-i="${i}"><button><b>${u.n}</b><span>${esc(D[u.w])} (${u.w.length}자)</span></button></li>`;
+  $('A').innerHTML = P.list.map((u, i) => u.down ? '' : li(u, i)).join(''); $('B').innerHTML = P.list.map((u, i) => u.down ? li(u, i) : '').join('');
+  cur = Math.max(0, P.list.findIndex(u => !right(u))); $('say').textContent = ''; $('in').value = ''; draw();
+}
+function draw(typing = '') {
+  const u = P.list[cur], t = [...typing], shown = { ...got }; if (t.length) u.cells.forEach((k, i) => { if (t[i]) shown[k] = t[i]; });
+  const good = new Set(P.list.filter(right).flatMap(v => v.cells)), next = Math.min(t.length, u.w.length - 1);
+  $('grid').querySelectorAll('button').forEach(b => { const k = b.dataset.k, i = u.cells.indexOf(k); b.lastChild.textContent = shown[k] || ''; b.className = (i >= 0 ? 's ' : '') + (i === next && !right(u) ? 'c ' : '') + (good.has(k) ? 'k' : ''); b.setAttribute('aria-label', `${+k.split(',')[0] + 1}줄 ${+k.split(',')[1] + 1}칸 ${shown[k] || '빈칸'}`); });
+  document.querySelectorAll('li').forEach(l => { l.className = (right(P.list[l.dataset.i]) ? 'k ' : '') + (+l.dataset.i === cur ? 's' : ''); });
+  $('clue').innerHTML = `<small>${u.down ? '세로' : '가로'} ${u.n}번 · ${u.w.length}자 · ${u.cells.map(k => got[k] || '□').join(' ')}</small>${esc(D[u.w])}`;
+  $('in').maxLength = u.w.length + 1; const n = P.list.filter(v => !right(v)).length, all = n === 0;
+  $('left').textContent = all ? '' : `${n}개 남음`; $('done').hidden = !all; $('box').hidden = all;
+  if (all) { const days = Object.entries(store).filter(([s, v]) => v.end && +s > 0).length; $('stat').textContent = (hints ? `힌트 ${hints}번. ` : '힌트 없이 풀었습니다. ') + `지금까지 푼 날: ${days}일`; }
+}
+function save() { const end = P.list.every(right); store[seed] = { got, hints, end: end || undefined }; keep(); }
+const pick = (i, focus = true) => { cur = i; $('in').value = ''; $('say').textContent = ''; draw(); if (focus && !$('box').hidden) $('in').focus({ preventScroll: true }); };
+function next() { const n = P.list.length; for (let i = 1; i <= n; i++) if (!right(P.list[(cur + i) % n])) return pick((cur + i) % n); draw(); $('in').blur(); $('done').scrollIntoView({ block: 'center' }); }
+function enter() {
+  const u = P.list[cur], t = [...$('in').value.replace(/\s/g, '')]; if (!t.length) return;
+  if (t.length !== u.w.length) { $('say').textContent = `${u.w.length}자로 적어 주세요.`; return; }
+  if (t.join('') !== u.w) { $('say').textContent = '아닙니다. 다시 생각해 보세요.'; $('in').select(); return; }
+  u.cells.forEach((k, i) => { got[k] = u.w[i]; }); save(); next(); if (!$('box').hidden) $('say').textContent = '맞았습니다!';
+}
+$('f').onsubmit = e => { e.preventDefault(); enter(); };
+$('in').oninput = () => { const v = $('in').value.replace(/\s/g, ''); $('say').textContent = ''; draw(v); if (v === P.list[cur].w) { clearTimeout($('in').t); $('in').t = setTimeout(() => { if ($('in').value.replace(/\s/g, '') === P.list[cur].w) enter(); }, 350); } };
+$('hint').onclick = () => { const u = P.list[cur], i = u.cells.findIndex((k, j) => got[k] !== u.w[j]); if (i < 0) return next(); got[u.cells[i]] = u.w[i]; hints++; save(); $('in').value = ''; if (right(u)) next(); else { draw(); $('say').textContent = `${i + 1}번째 글자를 열었습니다.`; $('in').focus({ preventScroll: true }); } };
+$('grid').onclick = e => { const b = e.target.closest('button'); if (!b) return; const L = P.list.map((u, i) => i).filter(i => P.list[i].cells.includes(b.dataset.k)); pick(L.length > 1 && L[0] === cur ? L[1] : L.find(i => !right(P.list[i])) ?? L[0]); };
+for (const id of ['A', 'B']) $(id).onclick = e => { const l = e.target.closest('li'); if (l) { pick(+l.dataset.i); $('grid').scrollIntoView({ block: 'nearest' }); } };
+const go = s => { open(s); scrollTo(0, 0); };
+$('today').onclick = () => go(dayNo(new Date())); $('prev').onclick = () => go(Math.max(1, (seed > 0 ? seed : dayNo(new Date())) - 1)); $('more').onclick = () => go(-1 - Math.floor(Math.random() * 1e6));
+$('wipe').onclick = () => { delete store[seed]; keep(); go(seed); };
+$('wn').textContent = W.length; open(dayNo(new Date()));
+</script>
+</body></html>
