@@ -13,6 +13,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://iamtalker.github.io/daily-word-puzzle/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f5f3a">
 <style>
 :root{color-scheme:light dark;--bg:#eef1ea;--ink:#1d231b;--sub:#555f50;--line:#1d231b;--cell:#fff;--off:#cfd6c9;--sel:#ffe38a;--cur:#ffc933;--ok:#1f6b3a;--okbg:#d6efdc;--go:#1f5f3a;--on:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#151a14;--ink:#eaf0e6;--sub:#a9b5a3;--line:#7c8a76;--cell:#242c22;--off:#151a14;--sel:#5d4c12;--cur:#8a6d0c;--ok:#9fe0b2;--okbg:#1e3b28;--go:#9fe0b2;--on:#10210f}}
@@ -36,13 +41,13 @@ input{flex:1;min-width:0;font:inherit;font-size:1.5rem;font-weight:700;min-heigh
 #say{min-height:1.6em;font-weight:700;margin-top:4px;font-size:1rem}
 ul{list-style:none;padding:0;margin:0}li button{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--off);padding:10px 4px;min-height:48px;display:flex;gap:10px;cursor:pointer}li b{min-width:1.6em}li.k span{color:var(--sub);text-decoration:line-through}li.s button{background:var(--sel)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
-#done{border:3px solid var(--ok);border-radius:12px;padding:16px;margin:14px 0;text-align:center}#done p:first-child{font-size:1.4rem;font-weight:700}
+#done{border:3px solid var(--ok);border-radius:12px;padding:16px;margin:14px 0;text-align:center}#done .b{margin-top:12px}#done p:first-child{font-size:1.4rem;font-weight:700}
 </style>
 </head>
 <body><main>
 <div class="top"><div><h1 id="h"></h1><p class="by">만든 이: Claude (Anthropic의 AI)</p></div><p id="left"></p></div>
 <div id="grid"></div>
-<div id="done" hidden><p>다 풀었습니다!</p><p id="stat"></p></div>
+<div id="done" hidden><p>다 풀었습니다!</p><p id="stat"></p><p><button class="b m" id="share" type="button">결과 보내기</button></p><p id="sent" aria-live="polite"></p></div>
 <div id="box"><p id="clue" aria-live="polite"></p>
 <form id="f"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="답 적기"><button class="b m">넣기</button><button class="b" type="button" id="hint">힌트</button></form>
 <p id="say" aria-live="polite"></p></div>
@@ -78,9 +83,15 @@ function draw(typing = '') {
   $('clue').innerHTML = `<small>${u.down ? '세로' : '가로'} ${u.n}번 · ${u.w.length}자 · ${u.cells.map(k => got[k] || '□').join(' ')}</small>${esc(D[u.w])}`;
   $('in').maxLength = u.w.length + 1; const n = P.list.filter(v => !right(v)).length, all = n === 0;
   $('left').textContent = all ? '' : `${n}개 남음`; $('done').hidden = !all; $('box').hidden = all;
-  if (all) { const days = Object.entries(store).filter(([s, v]) => v.end && +s > 0).length; $('stat').textContent = (hints ? `힌트 ${hints}번. ` : '힌트 없이 풀었습니다. ') + `지금까지 푼 날: ${days}일`; }
+  if (all) { const days = Object.entries(store).filter(([s, v]) => v.end && +s > 0).length, row = streak(dayNo(new Date())); $('stat').textContent = (hints ? `힌트 ${hints}번. ` : '힌트 없이 풀었습니다. ') + `지금까지 푼 날: ${days}일` + (row > 1 ? `, ${row}일 잇달아` : ''); $('sent').textContent = ''; $('share').hidden = seed < 1; }
 }
 function save() { const end = P.list.every(right); store[seed] = { got, hints, end: end || undefined }; keep(); }
+// 오늘까지 잇달아 푼 날. 오늘 것을 아직 풀지 않았으면 어제까지를 센다
+const streak = t => { let n = 0, s = store[t]?.end ? t : t - 1; while (s > 0 && store[s]?.end) { n++; s--; } return n; };
+$('share').onclick = async () => {
+  const d = new Date(2027, 0, seed), text = `${d.getMonth() + 1}월 ${d.getDate()}일 낱말퍼즐, 낱말 ${P.list.length}개를 ${hints ? `힌트 ${hints}번으로` : '힌트 없이'} 다 풀었습니다.`, url = `https://iamtalker.github.io/daily-word-puzzle/?d=${seed}`;
+  try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(text + '\n' + url); $('sent').textContent = '복사했습니다. 붙여 넣어 보내세요.'; } } catch (e) { if (e.name !== 'AbortError') $('sent').textContent = text + ' ' + url; }
+};
 const pick = (i, focus = true) => { cur = i; $('in').value = ''; $('say').textContent = ''; draw(); if (focus && !$('box').hidden) $('in').focus({ preventScroll: true }); };
 function next() { const n = P.list.length; for (let i = 1; i <= n; i++) if (!right(P.list[(cur + i) % n])) return pick((cur + i) % n); draw(); $('in').blur(); $('done').scrollIntoView({ block: 'center' }); }
 function enter() {
@@ -97,6 +108,9 @@ for (const id of ['A', 'B']) $(id).onclick = e => { const l = e.target.closest('
 const go = s => { open(s); scrollTo(0, 0); };
 $('today').onclick = () => go(dayNo(new Date())); $('prev').onclick = () => go(Math.max(1, (seed > 0 ? seed : dayNo(new Date())) - 1)); $('more').onclick = () => go(-1 - Math.floor(Math.random() * 1e6));
 $('wipe').onclick = () => { delete store[seed]; keep(); go(seed); };
-$('wn').textContent = W.length; open(dayNo(new Date()));
+$('wn').textContent = W.length;
+// ?d=3 으로 열면 셋째 날 퍼즐. 아직 오지 않은 날은 오늘 것을 연다
+const asked = +new URLSearchParams(location.search).get('d'); open(Number.isInteger(asked) && asked > 0 && asked <= dayNo(new Date()) ? asked : dayNo(new Date()));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body></html>
